@@ -75,7 +75,7 @@ class GPT(nn.Module):
         logits = self.head(self.ln_f(x))
         loss = None
         if targets is not None:
-            loss = F.cross_entropy(logits.view(-1, logits.size(-1)).float(), targets.view(-1), ignore_index=-100)
+            loss = F.cross_entropy(logits.view(-1, logits.size(-1)).float(), targets.reshape(-1), ignore_index=-100)
         return logits, loss
 
     @torch.no_grad()
@@ -138,7 +138,8 @@ def pretrain():
     opt = make_opt(model, MAX_LR)
     ck, step = f"{OUT_DIR}/pretrain.pt", 0
     if os.path.exists(ck):
-        s = torch.load(ck, map_location=device); model.load_state_dict(s["model"]); opt.load_state_dict(s["opt"]); step = s["step"]
+        s = torch.load(ck, map_location=device, weights_only=False)
+        model.load_state_dict(s["model"]); opt.load_state_dict(s["opt"]); step = s["step"]
         print("resumed at step", step)
     cmodel = torch.compile(model) if (device == "cuda" and os.environ.get("COMPILE", "1") == "1") else model
     scaler = torch.amp.GradScaler(enabled=(device == "cuda"))
@@ -196,7 +197,7 @@ def sft():
     import tiktoken
     enc = tiktoken.get_encoding("gpt2")
     EPOCHS, BS, LR = int(os.environ.get("EPOCHS", 3)), 16, float(os.environ.get("SFT_LR", 1e-4))
-    s = torch.load(f"{OUT_DIR}/pretrain.pt", map_location=device)
+    s = torch.load(f"{OUT_DIR}/pretrain.pt", map_location=device, weights_only=False)
     cfg = Config(**s["cfg"]); model = GPT(cfg).to(device); model.load_state_dict(s["model"])
     rows = [json.loads(l) for l in open(f"{DATA_DIR}/sft.jsonl")]
     data = [encode_chat(enc, r["messages"], cfg.block_size) for r in rows]
