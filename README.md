@@ -2,7 +2,13 @@
 
 A **51.2M-parameter decoder-only GPT** trained from scratch in PyTorch, specialized for philosophical discussion and Socratic dialogue.
 
-> **Status:** Pretraining currently running on Kaggle T4 GPU (5,000 steps across 205.7M tokens). Loss curves, benchmarks, and a live Hugging Face Spaces preview are on the way.
+# 🏛️ PhiloGPT (51.2M)
+
+[![Live App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://philogpt.streamlit.app)
+[![Hugging Face Weights](https://img.shields.io/badge/🤗%20Hugging%20Face-Savirar%2FPhiloGPT-yellow)](https://huggingface.co/Savirar/PhiloGPT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+A **51.2M-parameter decoder-only GPT** built and trained from scratch in PyTorch on **205.7M tokens** (FineWeb-Edu + 47 classical philosophy works), followed by **Supervised Fine-Tuning (SFT)** on **33,964 examples** including synthetic Socratic dialogues distilled from `Qwen2.5-3B-Instruct`.
 
 ## Architecture
 - **Parameters:** 51.2M (8 layers, 8 attention heads, 512 embedding dim, 512 context window)
